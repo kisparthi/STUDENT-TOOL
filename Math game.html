@@ -1,0 +1,1208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10172b">
+<title>Math Quest - Maths Challenge Game</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #10172b;
+    color: white;
+    min-height: 100vh;
+    user-select: none;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 12px;
+    transition: .2s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:active {
+    transform: scale(.95);
+}
+
+#game {
+    min-height: 100vh;
+    width: 100%;
+    background: linear-gradient(140deg,#10172b,#202b50);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+}
+
+header {
+    width: 100%;
+    max-width: 850px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: #38bdf8;
+}
+
+.header-btn {
+    padding: 10px 14px;
+    background: #334155;
+    color: white;
+}
+
+.screen {
+    width: 100%;
+    max-width: 850px;
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+.home {
+    text-align: center;
+    padding: 40px 15px;
+}
+
+.home h1 {
+    font-size: clamp(35px,8vw,65px);
+    color: #38bdf8;
+    margin-bottom: 15px;
+}
+
+.home p {
+    color: #cbd5e1;
+    margin-bottom: 25px;
+}
+
+.primary {
+    background: linear-gradient(120deg,#06b6d4,#6366f1);
+    color: white;
+    padding: 16px 35px;
+    font-size: 18px;
+}
+
+.levels {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.level {
+    padding: 25px 10px;
+    background: #263554;
+    color: white;
+    font-size: 18px;
+    border: 2px solid #475569;
+}
+
+.level:hover {
+    border-color: #38bdf8;
+}
+
+.level small {
+    display: block;
+    font-size: 12px;
+    margin-top: 8px;
+    color: #cbd5e1;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.stat {
+    background: #263554;
+    padding: 13px 5px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.stat small {
+    display: block;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.stat strong {
+    font-size: 21px;
+    color: #38bdf8;
+}
+
+.progress {
+    height: 12px;
+    background: #334155;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0 20px;
+}
+
+#progressBar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg,#06b6d4,#a78bfa);
+    transition: width .3s;
+}
+
+.question-box {
+    background: #263554;
+    border: 2px solid #475569;
+    border-radius: 20px;
+    padding: 30px 15px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.question-box small {
+    color: #94a3b8;
+}
+
+#question {
+    font-size: clamp(35px,8vw,65px);
+    margin: 15px 0;
+    color: #facc15;
+    overflow-wrap: anywhere;
+}
+
+#feedback {
+    min-height: 30px;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 12px;
+}
+
+.answer {
+    background: #334155;
+    color: white;
+    padding: 22px 10px;
+    font-size: 23px;
+    border: 2px solid #475569;
+    min-height: 65px;
+}
+
+.answer:hover {
+    background: #475569;
+    border-color: #38bdf8;
+}
+
+.answer.correct {
+    background: #15803d;
+}
+
+.answer.wrong {
+    background: #b91c1c;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 25px 0;
+    flex-wrap: wrap;
+}
+
+.controls button {
+    padding: 12px 22px;
+    color: white;
+    background: #475569;
+}
+
+.end-screen {
+    text-align: center;
+    padding: 45px 10px;
+}
+
+.end-screen h1 {
+    font-size: 40px;
+    color: #facc15;
+    margin-bottom: 20px;
+}
+
+.final-score {
+    font-size: 30px;
+    color: #38bdf8;
+    margin: 20px;
+}
+
+.info {
+    background: #263554;
+    padding: 20px;
+    border-radius: 15px;
+    margin: 20px 0;
+    line-height: 2;
+}
+
+#levelMessage {
+    text-align: center;
+    color: #facc15;
+    font-weight: bold;
+    margin-bottom: 10px;
+    min-height: 25px;
+}
+
+.timer-warning {
+    color: #fb7185 !important;
+    animation: pulse .5s infinite alternate;
+}
+
+@keyframes pulse {
+    from {opacity: 1;}
+    to {opacity: .5;}
+}
+
+@keyframes pop {
+    0% {transform: scale(.8);}
+    100% {transform: scale(1);}
+}
+
+.question-box {
+    animation: pop .25s ease;
+}
+
+@media(max-width:500px) {
+    header {
+        padding: 8px 0;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    .stats {
+        gap: 5px;
+    }
+
+    .stat {
+        padding: 10px 3px;
+    }
+
+    .stat strong {
+        font-size: 17px;
+    }
+
+    .answer {
+        padding: 20px 5px;
+        font-size: 21px;
+    }
+
+    .question-box {
+        padding: 22px 10px;
+    }
+
+    .home {
+        padding-top: 30px;
+    }
+}
+
+@media(min-height:750px) {
+    .question-box {
+        margin-top: 25px;
+        padding: 45px 15px;
+    }
+
+    .answer {
+        padding: 27px 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<header>
+    <div class="logo">⚡ MATH QUEST</div>
+    <button class="header-btn" onclick="toggleSound()" id="soundBtn">
+        🔊 Sound
+    </button>
+</header>
+
+<!-- HOME SCREEN -->
+
+<section class="screen active" id="home">
+
+<div class="home">
+
+    <h1>Math Challenge</h1>
+
+    <p>Think Fast. Solve Smart. Become a Maths Master!</p>
+
+    <div class="info">
+        🏆 Best Score: <strong id="bestHome">0</strong><br>
+        🎮 4 Difficulty Levels<br>
+        ⭐ Unlimited Questions<br>
+        ⏱️ Starting Time: 10 Seconds
+    </div>
+
+    <button class="primary" onclick="showLevels()">
+        START GAME
+    </button>
+
+    <h2 style="margin-top:35px">How to Play</h2>
+
+    <p style="margin-top:10px">
+        Solve each maths question before the timer ends.
+        Select the correct answer and earn points.
+        The timer becomes faster every five questions!
+    </p>
+
+</div>
+</section>
+
+<!-- LEVEL SCREEN -->
+
+<section class="screen" id="levelScreen">
+
+<h2 style="text-align:center;margin-top:25px">
+    Select Your Level
+</h2>
+
+<div class="levels">
+
+<button class="level" onclick="startGame(1)">
+    🟢 EASY
+    <small>Simple calculations</small>
+</button>
+
+<button class="level" onclick="startGame(2)">
+    🔵 MEDIUM
+    <small>Mixed calculations</small>
+</button>
+
+<button class="level" onclick="startGame(3)">
+    🟠 HARD
+    <small>Advanced questions</small>
+</button>
+
+<button class="level" onclick="startGame(4)">
+    🔴 EXPERT
+    <small>Big calculations</small>
+</button>
+
+</div>
+
+<div class="controls">
+    <button onclick="showScreen('home')">⬅ HOME</button>
+</div>
+
+</section>
+
+<!-- GAME SCREEN -->
+
+<section class="screen" id="playScreen">
+
+<div class="stats">
+
+<div class="stat">
+    <small>SCORE</small>
+    <strong id="score">0</strong>
+</div>
+
+<div class="stat">
+    <small>TIME</small>
+    <strong id="time">10</strong>
+</div>
+
+<div class="stat">
+    <small>LIVES</small>
+    <strong id="lives">❤️❤️❤️</strong>
+</div>
+
+<div class="stat">
+    <small>LEVEL</small>
+    <strong id="level">1</strong>
+</div>
+
+</div>
+
+<div class="progress">
+    <div id="progressBar"></div>
+</div>
+
+<div id="levelMessage"></div>
+
+<div class="question-box">
+
+    <small>SELECT THE CORRECT ANSWER</small>
+
+    <div id="question">5 + 5 = ?</div>
+
+    <div id="feedback"></div>
+
+</div>
+
+<div class="answers" id="answers"></div>
+
+<div class="controls">
+
+    <button onclick="pauseGame()">⏸ PAUSE</button>
+
+    <button onclick="restartGame()">↻ RESTART</button>
+
+    <button onclick="openLevels()">LEVELS</button>
+
+</div>
+
+</section>
+
+<!-- PAUSE SCREEN -->
+
+<section class="screen" id="pauseScreen">
+
+<div class="end-screen">
+
+    <h1>PAUSED</h1>
+
+    <p>Your game is paused.</p>
+
+    <div class="final-score" id="pauseScore">0</div>
+
+    <button class="primary" onclick="resumeGame()">
+        RESUME
+    </button>
+
+    <div class="controls">
+        <button onclick="restartGame()">RESTART</button>
+        <button onclick="goHome()">HOME</button>
+    </div>
+
+</div>
+
+</section>
+
+<!-- GAME OVER SCREEN -->
+
+<section class="screen" id="overScreen">
+
+<div class="end-screen">
+
+    <h1 id="overTitle">GAME OVER!</h1>
+
+    <p>Great effort! Keep practising.</p>
+
+    <div class="final-score">
+        Score: <span id="finalScore">0</span>
+    </div>
+
+    <div class="info">
+
+        Correct Answers:
+        <strong id="correctCount">0</strong><br>
+
+        Questions:
+        <strong id="questionCount">0</strong><br>
+
+        Best Score:
+        <strong id="bestScore">0</strong><br>
+
+        Level Reached:
+        <strong id="finalLevel">1</strong>
+
+    </div>
+
+    <button class="primary" onclick="restartGame()">
+        PLAY AGAIN
+    </button>
+
+    <div class="controls">
+        <button onclick="showScreen('levelScreen')">
+            LEVEL SELECT
+        </button>
+
+        <button onclick="goHome()">HOME</button>
+    </div>
+
+</div>
+</section>
+
+</div>
+
+<script>
+
+// ===================================
+// GAME VARIABLES
+// ===================================
+
+let score = 0;
+let lives = 3;
+let level = 1;
+let time = 10;
+let correct = 0;
+let questionsAnswered = 0;
+
+let currentAnswer = 0;
+
+let timer = null;
+let paused = false;
+let soundOn = true;
+let questionLocked = false;
+let gameActive = false;
+
+let bestScore =
+    Number(localStorage.getItem("mathQuestBest")) || 0;
+
+document.getElementById("bestHome").textContent = bestScore;
+
+
+// ===================================
+// SCREEN MANAGEMENT
+// ===================================
+
+function showScreen(id) {
+
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+}
+
+function showLevels() {
+    stopTimer();
+    showScreen("levelScreen");
+}
+
+function goHome() {
+    gameActive = false;
+    paused = false;
+    stopTimer();
+    showScreen("home");
+}
+
+
+// ===================================
+// SOUND SYSTEM
+// ===================================
+
+let audioContext;
+
+function playSound(freq = 500, duration = 0.12) {
+
+    if (!soundOn) return;
+
+    try {
+
+        audioContext = audioContext ||
+            new (window.AudioContext || window.webkitAudioContext)();
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.frequency.value = freq;
+        oscillator.type = "sine";
+
+        gain.gain.setValueAtTime(
+            0.1,
+            audioContext.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            audioContext.currentTime + duration
+        );
+
+        oscillator.start();
+
+        oscillator.stop(
+            audioContext.currentTime + duration
+        );
+
+    } catch(error) {}
+}
+
+function toggleSound() {
+
+    soundOn = !soundOn;
+
+    document.getElementById("soundBtn").textContent =
+        soundOn ? "🔊 Sound" : "🔇 Sound";
+}
+
+
+// ===================================
+// LEVEL SETTINGS
+// ===================================
+
+function getLevelSettings() {
+
+    const settings = {
+
+        1: {
+            min: 1,
+            max: 20,
+            points: 10
+        },
+
+        2: {
+            min: 5,
+            max: 50,
+            points: 15
+        },
+
+        3: {
+            min: 10,
+            max: 100,
+            points: 20
+        },
+
+        4: {
+            min: 10,
+            max: 200,
+            points: 25
+        }
+
+    };
+
+    return {
+        ...settings[level],
+        operations: ["+", "-", "×", "÷"]
+    };
+}
+
+
+// ===================================
+// RANDOM NUMBER
+// ===================================
+
+function randomNumber(min, max) {
+
+    return Math.floor(
+        Math.random() * (max - min + 1)
+    ) + min;
+
+}
+
+
+// ===================================
+// TIMER PROGRESSION
+// ===================================
+
+function getQuestionTime() {
+
+    return Math.max(
+        5,
+        10 - Math.floor(questionsAnswered / 5)
+    );
+
+}
+
+
+// ===================================
+// GAME START
+// ===================================
+
+function startGame(selectedLevel) {
+
+    stopTimer();
+
+    level = selectedLevel;
+
+    score = 0;
+    lives = 3;
+    correct = 0;
+    questionsAnswered = 0;
+
+    paused = false;
+    gameActive = true;
+    questionLocked = false;
+
+    document.getElementById("levelMessage").textContent = "";
+
+    updateStats();
+
+    showScreen("playScreen");
+
+    newQuestion();
+
+}
+
+function restartGame() {
+    startGame(level);
+}
+
+
+// ===================================
+// QUESTION GENERATOR
+// ===================================
+
+function generateQuestion() {
+
+    const settings = getLevelSettings();
+
+    let a = randomNumber(settings.min, settings.max);
+    let b = randomNumber(settings.min, settings.max);
+
+    let op = settings.operations[
+        randomNumber(0, settings.operations.length - 1)
+    ];
+
+    let answer;
+
+    if (op === "+") {
+
+        answer = a + b;
+
+    }
+
+    else if (op === "-") {
+
+        if (b > a) {
+            [a, b] = [b, a];
+        }
+
+        answer = a - b;
+
+    }
+
+    else if (op === "×") {
+
+        answer = a * b;
+
+    }
+
+    else if (op === "÷") {
+
+        b = randomNumber(settings.min, settings.max);
+
+        answer = randomNumber(
+            1,
+            level === 1 ? 10 : 20
+        );
+
+        a = b * answer;
+
+    }
+
+    return {
+        text: `${a} ${op} ${b} = ?`,
+        answer: answer
+    };
+
+}
+
+
+// ===================================
+// NEW QUESTION
+// ===================================
+
+function newQuestion() {
+
+    if (!gameActive) return;
+
+    stopTimer();
+
+    questionLocked = false;
+
+    document.getElementById("feedback").textContent = "";
+
+    const q = generateQuestion();
+
+    currentAnswer = q.answer;
+
+    document.getElementById("question").textContent = q.text;
+
+    generateAnswers();
+
+    startQuestionTimer();
+
+}
+
+
+// ===================================
+// ANSWER OPTIONS
+// ===================================
+
+function generateAnswers() {
+
+    let options = [currentAnswer];
+
+    while (options.length < 4) {
+
+        let difference = randomNumber(
+            1,
+            Math.max(5, level * 10)
+        );
+
+        let wrong = currentAnswer +
+            (Math.random() > 0.5 ? difference : -difference);
+
+        if (wrong >= 0 && !options.includes(wrong)) {
+            options.push(wrong);
+        }
+
+    }
+
+    // Shuffle answers
+    options.sort(() => Math.random() - 0.5);
+
+    const area = document.getElementById("answers");
+
+    area.innerHTML = "";
+
+    options.forEach(value => {
+
+        const btn = document.createElement("button");
+
+        btn.className = "answer";
+
+        btn.textContent = value;
+
+        btn.onclick = function() {
+            checkAnswer(value, btn);
+        };
+
+        area.appendChild(btn);
+
+    });
+
+}
+
+
+// ===================================
+// ANSWER CHECKING
+// ===================================
+
+function checkAnswer(value, button) {
+
+    if (
+        questionLocked ||
+        paused ||
+        !gameActive
+    ) return;
+
+    questionLocked = true;
+
+    stopTimer();
+
+    questionsAnswered++;
+
+    const settings = getLevelSettings();
+
+    if (value === currentAnswer) {
+
+        score += settings.points;
+
+        correct++;
+
+        button.classList.add("correct");
+
+        document.getElementById("feedback").textContent =
+            "✓ CORRECT! +" + settings.points + " POINTS";
+
+        playSound(750);
+
+        // Level progression
+        if (score >= level * 1000) {
+
+            if (level < 4) {
+
+                level++;
+
+                document.getElementById("levelMessage").textContent =
+                    "🎉 LEVEL UP! WELCOME TO LEVEL " + level;
+
+                playSound(1000, 0.3);
+
+            } else {
+
+                score += 100;
+
+                document.getElementById("levelMessage").textContent =
+                    "⭐ EXPERT BONUS +100!";
+
+            }
+
+        }
+
+    }
+
+    else {
+
+        lives--;
+
+        button.classList.add("wrong");
+
+        document.getElementById("feedback").textContent =
+            "✗ WRONG! Answer: " + currentAnswer;
+
+        playSound(180, 0.2);
+
+    }
+
+    updateStats();
+
+    if (lives <= 0) {
+
+        setTimeout(gameOver, 700);
+
+        return;
+
+    }
+
+    if (score >= 4000) {
+
+        setTimeout(() => {
+
+            document.getElementById("levelMessage").textContent =
+                "🏆 YOU ARE A MATH MASTER!";
+
+            newQuestion();
+
+        }, 700);
+
+        return;
+
+    }
+
+    setTimeout(() => {
+
+        if (gameActive && !paused) {
+            newQuestion();
+        }
+
+    }, 700);
+
+}
+
+
+// ===================================
+// QUESTION TIMER
+// ===================================
+
+function startQuestionTimer() {
+
+    stopTimer();
+
+    time = getQuestionTime();
+
+    updateTimerDisplay();
+
+    timer = setInterval(() => {
+
+        if (paused || !gameActive) return;
+
+        time--;
+
+        updateTimerDisplay();
+
+        if (time <= 0) {
+
+            stopTimer();
+
+            if (questionLocked) return;
+
+            questionLocked = true;
+
+            questionsAnswered++;
+
+            lives--;
+
+            document.getElementById("feedback").textContent =
+                "⏰ TIME UP! Answer: " + currentAnswer;
+
+            playSound(180, 0.2);
+
+            updateStats();
+
+            if (lives <= 0) {
+
+                setTimeout(gameOver, 700);
+
+            } else {
+
+                setTimeout(() => {
+
+                    if (gameActive && !paused) {
+                        newQuestion();
+                    }
+
+                }, 700);
+
+            }
+
+        }
+
+    }, 1000);
+
+}
+
+function updateTimerDisplay() {
+
+    const timeElement = document.getElementById("time");
+
+    timeElement.textContent = time;
+
+    if (time <= 3) {
+        timeElement.classList.add("timer-warning");
+    } else {
+        timeElement.classList.remove("timer-warning");
+    }
+
+}
+
+function stopTimer() {
+
+    if (timer !== null) {
+
+        clearInterval(timer);
+
+        timer = null;
+
+    }
+
+}
+
+
+// ===================================
+// PAUSE AND RESUME
+// ===================================
+
+function pauseGame() {
+
+    if (!gameActive || paused) return;
+
+    paused = true;
+
+    stopTimer();
+
+    document.getElementById("pauseScore").textContent =
+        "Score: " + score;
+
+    showScreen("pauseScreen");
+
+}
+
+function resumeGame() {
+
+    if (!gameActive) return;
+
+    paused = false;
+
+    showScreen("playScreen");
+
+    startQuestionTimer();
+
+}
+
+
+// ===================================
+// LEVEL SELECTION
+// ===================================
+
+function openLevels() {
+
+    stopTimer();
+
+    paused = true;
+
+    showScreen("levelScreen");
+
+}
+
+
+// ===================================
+// UPDATE GAME STATISTICS
+// ===================================
+
+function updateStats() {
+
+    document.getElementById("score").textContent = score;
+
+    document.getElementById("lives").textContent =
+        "❤️".repeat(Math.max(0, lives));
+
+    document.getElementById("level").textContent = level;
+
+    document.getElementById("progressBar").style.width =
+        (score % 1000 / 1000 * 100) + "%";
+
+}
+
+
+// ===================================
+// GAME OVER
+// ===================================
+
+function gameOver() {
+
+    if (!gameActive) return;
+
+    gameActive = false;
+
+    paused = true;
+
+    stopTimer();
+
+    if (score > bestScore) {
+
+        bestScore = score;
+
+        localStorage.setItem(
+            "mathQuestBest",
+            bestScore
+        );
+
+    }
+
+    document.getElementById("finalScore").textContent = score;
+
+    document.getElementById("correctCount").textContent = correct;
+
+    document.getElementById("questionCount").textContent =
+        questionsAnswered;
+
+    document.getElementById("bestScore").textContent = bestScore;
+
+    document.getElementById("finalLevel").textContent = level;
+
+    document.getElementById("bestHome").textContent = bestScore;
+
+    showScreen("overScreen");
+
+}
+
+
+// ===================================
+// INITIAL SETUP
+// ===================================
+
+document.getElementById("bestHome").textContent = bestScore;
+
+</script>
+
+</body>
+</html>
